@@ -228,46 +228,82 @@ function scheduleMusic(): void {
 
 // ---- Procedural canvas textures (HD detail, threejs textures skill) ----
 function makeSandTexture(): THREE.CanvasTexture {
-  // Rippled golden sand: wavy ripple bands with light/shadow edges,
-  // speckle grain, darker pebble flecks, faint wind streaks.
+  // Rich golden sand: deep warm base, very soft ripple shading (no hard
+  // bands), fine low-contrast grain, sparse pebbles, faint wind streaks.
   const c = document.createElement('canvas'); c.width = 512; c.height = 512
   const ctx = c.getContext('2d') as CanvasRenderingContext2D
-  ctx.fillStyle = '#eec27c'; ctx.fillRect(0, 0, 512, 512)
-  for (let i = 0; i < 46; i++) { // soft tonal patches, no tile seams
-    const gx = Math.random() * 512, gy = Math.random() * 512, gr = 40 + Math.random() * 110
+  const base = ctx.createLinearGradient(0, 0, 512, 512)
+  base.addColorStop(0, '#e9b45f'); base.addColorStop(0.5, '#e3a94f'); base.addColorStop(1, '#ecba68')
+  ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 40; i++) { // soft tonal patches, no tile seams
+    const gx = Math.random() * 512, gy = Math.random() * 512, gr = 50 + Math.random() * 130
     const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr)
-    grad.addColorStop(0, Math.random() < 0.5 ? 'rgba(255,226,160,0.20)' : 'rgba(214,158,84,0.20)')
+    grad.addColorStop(0, Math.random() < 0.5 ? 'rgba(255,214,140,0.16)' : 'rgba(196,128,52,0.16)')
     grad.addColorStop(1, 'rgba(0,0,0,0)')
     ctx.fillStyle = grad; ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2)
   }
-  for (let y = -30; y < 560; y += 44) { // ripple crests
-    ctx.strokeStyle = 'rgba(255,236,190,0.12)'; ctx.lineWidth = 7; ctx.lineCap = 'round'
+  for (let y = -30; y < 560; y += 34) { // gentle ripple crests, low contrast
+    ctx.strokeStyle = 'rgba(255,230,175,0.07)'; ctx.lineWidth = 5; ctx.lineCap = 'round'
     ctx.beginPath()
-    for (let x = -10; x <= 522; x += 18) ctx.lineTo(x, y + Math.sin(x * 0.02 + y * 0.13) * 11)
+    for (let x = -10; x <= 522; x += 18) ctx.lineTo(x, y + Math.sin(x * 0.02 + y * 0.13) * 10)
     ctx.stroke()
-    ctx.strokeStyle = 'rgba(160,102,42,0.08)'; ctx.lineWidth = 8
+    ctx.strokeStyle = 'rgba(150,92,36,0.05)'; ctx.lineWidth = 6
     ctx.beginPath()
-    for (let x = -10; x <= 522; x += 18) ctx.lineTo(x, y + 8 + Math.sin(x * 0.02 + y * 0.13) * 11)
+    for (let x = -10; x <= 522; x += 18) ctx.lineTo(x, y + 7 + Math.sin(x * 0.02 + y * 0.13) * 10)
     ctx.stroke()
   }
-  for (let i = 0; i < 5200; i++) { // grain speckle
+  for (let i = 0; i < 2600; i++) { // fine grain, mostly warm tones
     const v = Math.random()
-    ctx.fillStyle = v < 0.45 ? 'rgba(255,244,205,0.5)' : v < 0.9 ? 'rgba(170,110,48,0.35)' : 'rgba(120,74,34,0.5)'
-    ctx.fillRect(Math.random() * 512, Math.random() * 512, 2.2, 2.2)
+    ctx.fillStyle = v < 0.3 ? 'rgba(255,236,190,0.28)' : v < 0.85 ? 'rgba(165,102,42,0.22)' : 'rgba(115,68,30,0.3)'
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.8, 1.8)
   }
-  for (let i = 0; i < 36; i++) { // pebble flecks with highlight
-    const x = Math.random() * 512, y = Math.random() * 512, r = 2 + Math.random() * 4
-    ctx.fillStyle = 'rgba(140,96,58,0.8)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill()
-    ctx.fillStyle = 'rgba(255,240,200,0.7)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, 6.29); ctx.fill()
+  for (let i = 0; i < 22; i++) { // pebble flecks with highlight
+    const x = Math.random() * 512, y = Math.random() * 512, r = 2 + Math.random() * 3.5
+    ctx.fillStyle = 'rgba(132,88,50,0.75)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill()
+    ctx.fillStyle = 'rgba(255,238,195,0.6)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, 6.29); ctx.fill()
   }
-  ctx.strokeStyle = 'rgba(255,240,200,0.16)'; ctx.lineWidth = 9 // wind streaks
-  for (let i = 0; i < 26; i++) {
+  ctx.strokeStyle = 'rgba(255,236,190,0.09)'; ctx.lineWidth = 8 // wind streaks
+  for (let i = 0; i < 20; i++) {
     const x = Math.random() * 512, y = Math.random() * 512
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 40 + Math.random() * 70, y + rand(-8, 8)); ctx.stroke()
   }
   const tex = new THREE.CanvasTexture(c)
   tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping
   tex.repeat.set(3.5, 8)
+  tex.anisotropy = 8
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+function makeTrackTexture(): THREE.CanvasTexture {
+  // Carve-line overlay: darker packed groove down the middle with soft
+  // edges + two pale edge lines, so the riding line reads at a glance.
+  // Alpha is baked horizontally; faint longitudinal streaks scroll with
+  // the sand (same repeat/offset sync in updateSim).
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256
+  const ctx = c.getContext('2d') as CanvasRenderingContext2D
+  const g = ctx.createLinearGradient(0, 0, 256, 0)
+  g.addColorStop(0, 'rgba(146,90,34,0)')
+  g.addColorStop(0.14, 'rgba(146,90,34,0.10)')
+  g.addColorStop(0.5, 'rgba(138,82,30,0.13)')
+  g.addColorStop(0.86, 'rgba(146,90,34,0.10)')
+  g.addColorStop(1, 'rgba(146,90,34,0)')
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256)
+  for (const ex of [30, 226]) { // pale worn edge lines
+    const eg = ctx.createLinearGradient(ex - 9, 0, ex + 9, 0)
+    eg.addColorStop(0, 'rgba(255,240,205,0)')
+    eg.addColorStop(0.5, 'rgba(255,240,205,0.14)')
+    eg.addColorStop(1, 'rgba(255,240,205,0)')
+    ctx.fillStyle = eg; ctx.fillRect(ex - 9, 0, 18, 256)
+  }
+  for (let i = 0; i < 55; i++) { // longitudinal carve streaks
+    const x = 34 + Math.random() * 188, y = Math.random() * 256, len = 26 + Math.random() * 70
+    ctx.strokeStyle = Math.random() < 0.5 ? 'rgba(120,70,26,0.05)' : 'rgba(255,232,185,0.05)'
+    ctx.lineWidth = 2 + Math.random() * 2.5; ctx.lineCap = 'round'
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + rand(-4, 4), y + len); ctx.stroke()
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.wrapS = THREE.ClampToEdgeWrapping; tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(1, 8)
   tex.anisotropy = 8
   tex.colorSpace = THREE.SRGBColorSpace
   return tex
@@ -315,9 +351,9 @@ function makeStrataTexture(): THREE.CanvasTexture {
 // ---- Materials (physical/standard, roughness variation) ----
 const MAT = {
   sand: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96 }),
-  duneFar: new THREE.MeshStandardMaterial({ color: 0xe6b168, roughness: 1 }),
-  duneNear: new THREE.MeshStandardMaterial({ color: 0xefc078, roughness: 1 }),
-  duneShadow: new THREE.MeshStandardMaterial({ color: 0xd99e52, roughness: 1 }),
+  duneFar: new THREE.MeshStandardMaterial({ color: 0xdd9e4e, roughness: 1 }),
+  duneNear: new THREE.MeshStandardMaterial({ color: 0xeab25e, roughness: 1 }),
+  duneShadow: new THREE.MeshStandardMaterial({ color: 0xc9823a, roughness: 1 }),
   rock: new THREE.MeshStandardMaterial({ color: 0x9a7a5e, roughness: 0.95, flatShading: true }),
   rockDark: new THREE.MeshStandardMaterial({ color: 0x7a5c42, roughness: 1, flatShading: true }),
   strata: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 }),
@@ -330,27 +366,31 @@ const MAT = {
   dust: new THREE.MeshStandardMaterial({ color: 0xe8c188, roughness: 1, transparent: true, opacity: 0.5, depthWrite: false }),
   dustCore: new THREE.MeshStandardMaterial({ color: 0xd9a95e, roughness: 1, transparent: true, opacity: 0.65, depthWrite: false }),
   ramp: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }),
-  fox: new THREE.MeshStandardMaterial({ color: 0xf2c078, roughness: 0.62 }),
+  fox: new THREE.MeshStandardMaterial({ color: 0xe8873a, roughness: 0.6 }),
   foxCream: new THREE.MeshStandardMaterial({ color: 0xfff3da, roughness: 0.68 }),
-  foxDark: new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: 0.7 }),
+  foxDark: new THREE.MeshStandardMaterial({ color: 0x6a3d1e, roughness: 0.7 }),
   earInner: new THREE.MeshStandardMaterial({ color: 0xffb3c4, emissive: 0xcc5577, emissiveIntensity: 0.25, roughness: 0.55 }),
   scarf: new THREE.MeshStandardMaterial({ color: 0xe63a5a, roughness: 0.55, side: THREE.DoubleSide }),
   scarfAlt: new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.55, side: THREE.DoubleSide }),
-  board: new THREE.MeshPhysicalMaterial({ color: 0x2ec4e6, roughness: 0.3, clearcoat: 0.85, clearcoatRoughness: 0.3 }),
-  boardStripe: new THREE.MeshPhysicalMaterial({ color: 0xffd23f, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.3 }),
+  board: new THREE.MeshPhysicalMaterial({ color: 0x0e9db8, roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.25 }),
+  boardStripe: new THREE.MeshPhysicalMaterial({ color: 0xff6a4d, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.25 }),
   dark: new THREE.MeshStandardMaterial({ color: 0x241612, roughness: 0.55 }),
   eyeWhite: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22 }),
   cheek: new THREE.MeshStandardMaterial({ color: 0xff9eb5, emissive: 0xcc5577, emissiveIntensity: 0.4, roughness: 0.5 }),
-  gold: new THREE.MeshPhysicalMaterial({ color: 0xffd94d, emissive: 0xcc8800, emissiveIntensity: 0.9, metalness: 0.85, roughness: 0.26 }),
-  coinCore: new THREE.MeshStandardMaterial({ color: 0xffe97a, emissive: 0xffaa00, emissiveIntensity: 1.25, roughness: 0.25 }),
+  gold: new THREE.MeshPhysicalMaterial({ color: 0xffd94d, emissive: 0xdd9500, emissiveIntensity: 1.2, metalness: 0.85, roughness: 0.24 }),
+  coinCore: new THREE.MeshStandardMaterial({ color: 0xfff0a0, emissive: 0xffb300, emissiveIntensity: 1.35, roughness: 0.22 }),
   palmTrunk: new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.95 }),
-  palmLeaf: new THREE.MeshStandardMaterial({ color: 0x2e8a4a, roughness: 0.8, flatShading: true }),
+  palmLeaf: new THREE.MeshStandardMaterial({ color: 0x1f7a3d, roughness: 0.8, flatShading: true }),
   palmLeaf2: new THREE.MeshStandardMaterial({ color: 0x57c46a, roughness: 0.8, flatShading: true }),
   lantern: new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xff9a2e, emissiveIntensity: 0.35, roughness: 0.4 }),
   tent: new THREE.MeshStandardMaterial({ color: 0xc9553e, roughness: 0.85, flatShading: true }),
   tentAlt: new THREE.MeshStandardMaterial({ color: 0xf2e3c2, roughness: 0.85, flatShading: true }),
   oasis: new THREE.MeshPhysicalMaterial({ color: 0x2e9ad9, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.92 }),
-  cloud: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x777777, roughness: 1, transparent: true, opacity: 0.94 }),
+  cloud: new THREE.MeshBasicMaterial({ color: 0xfdfdff, transparent: true, opacity: 0.96, fog: false }),
+  acaciaLeaf: new THREE.MeshStandardMaterial({ color: 0x5a8a3a, roughness: 0.9, flatShading: true }),
+  acaciaLeaf2: new THREE.MeshStandardMaterial({ color: 0x74a84a, roughness: 0.9, flatShading: true }),
+  grassDry: new THREE.MeshStandardMaterial({ color: 0xc9a24e, roughness: 1, flatShading: true }),
+  coinHalo: new THREE.MeshBasicMaterial({ color: 0xffcf4d, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
   magnetRed: new THREE.MeshStandardMaterial({ color: 0xe63a3a, roughness: 0.4 }),
   magnetTip: new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.35, metalness: 0.6 }),
   shieldPickup: new THREE.MeshStandardMaterial({ color: 0x5ae6ff, emissive: 0x0a7a9e, emissiveIntensity: 0.9, roughness: 0.3 }),
@@ -362,15 +402,16 @@ const MAT = {
 // Zone palettes: Golden Dunes -> Rose Canyon -> Starry Oasis Night.
 // Colors lerp smoothly toward the active zone (no hard cuts).
 const ZONE_SKY = [
-  { top: new THREE.Color(0x2e7ad9), mid: new THREE.Color(0x9fd4f2), low: new THREE.Color(0xffe0a8) },
+  { top: new THREE.Color(0x2a72cc), mid: new THREE.Color(0x7cc0ee), low: new THREE.Color(0xffd9a0) },
   { top: new THREE.Color(0x6a3a8a), mid: new THREE.Color(0xf27a5a), low: new THREE.Color(0xffc98a) },
   { top: new THREE.Color(0x0a0a30), mid: new THREE.Color(0x241a52), low: new THREE.Color(0x4a3577) },
 ]
-const ZONE_FOG = [new THREE.Color(0xf7cf92), new THREE.Color(0xf2a077), new THREE.Color(0x33255e)]
+const ZONE_FOG = [new THREE.Color(0xf2c98a), new THREE.Color(0xf2a077), new THREE.Color(0x33255e)]
+const ZONE_CLOUD = [new THREE.Color(0xfdfdff), new THREE.Color(0xffd9c4), new THREE.Color(0x3a3566)]
 const ZONE_SAND_TINT = [new THREE.Color(0xffffff), new THREE.Color(0xffc4a3), new THREE.Color(0x8a8fc4)]
 const ZONE_SUN = [new THREE.Color(0xfff2d8), new THREE.Color(0xffb37a), new THREE.Color(0xaac4ff)]
 const ZONE_SUN_POS = [
-  new THREE.Vector3(14, 25, -110), new THREE.Vector3(-19, 13, -110), new THREE.Vector3(-15, 32, -110),
+  new THREE.Vector3(17, 20, -110), new THREE.Vector3(-19, 13, -110), new THREE.Vector3(-15, 32, -110),
 ]
 const ZONE_SUN_BALL = [new THREE.Color(0xffe9a8), new THREE.Color(0xff9a5a), new THREE.Color(0xe8ecff)]
 function sph(r: number, mat: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
@@ -418,6 +459,7 @@ let eyeL: THREE.Mesh | null = null, eyeR: THREE.Mesh | null = null
 let blobShadow: THREE.Mesh | null = null
 const scarfSegs: THREE.Mesh[] = []
 let sandTex: THREE.CanvasTexture | null = null
+let trackTex: THREE.CanvasTexture | null = null
 let skyUniforms: { top: { value: THREE.Color }; mid: { value: THREE.Color }; low: { value: THREE.Color } } | null = null
 let sunMesh: THREE.Mesh | null = null
 const parallax: { g: THREE.Group; speedF: number; wrapZ: number; resetX: () => number }[] = []
@@ -452,15 +494,25 @@ function makePalm(scale = 1, lanterns = false): THREE.Group {
     x += Math.sin(bend * i * 0.32) * 0.8 * scale; y += 0.78 * scale
   }
   const crown = new THREE.Group(); crown.position.set(x, y + 0.15 * scale, 0)
-  for (let i = 0; i < 8; i++) { // drooping fronds: flattened elongated spheres
-    const a = (i / 8) * Math.PI * 2
-    const frond = sph(0.82 * scale, i % 2 ? MAT.palmLeaf : MAT.palmLeaf2, Math.cos(a) * 0.8 * scale, 0.22 * scale, Math.sin(a) * 0.8 * scale)
-    frond.scale.set(1.5, 0.13, 0.34)
-    frond.rotation.y = -a; frond.rotation.z = Math.cos(a) * -0.5
+  // Dead-frond skirt under the crown
+  const skirt = cone(0.55 * scale, 0.7 * scale, MAT.grassDry, 0, -0.32 * scale, 0, 10)
+  skirt.rotation.x = Math.PI; skirt.castShadow = false; crown.add(skirt)
+  for (let i = 0; i < 11; i++) { // two-segment fronds that arc up then droop
+    const a = (i / 11) * Math.PI * 2 + rand(-0.12, 0.12)
+    const frond = new THREE.Group()
+    const lift = rand(0.28, 0.55)
+    const seg1 = sph(0.62 * scale, i % 2 ? MAT.palmLeaf : MAT.palmLeaf2, 0.52 * scale, 0.16 * scale, 0)
+    seg1.scale.set(1.35, 0.12, 0.46); seg1.rotation.z = lift; frond.add(seg1)
+    const seg2 = sph(0.58 * scale, i % 2 ? MAT.palmLeaf2 : MAT.palmLeaf, 1.28 * scale, (0.16 + lift * 0.55) * scale, 0)
+    seg2.scale.set(1.5, 0.1, 0.38); seg2.rotation.z = -rand(0.5, 0.85); frond.add(seg2)
+    const tip = sph(0.4 * scale, i % 2 ? MAT.palmLeaf : MAT.palmLeaf2, 1.95 * scale, (lift * 0.55 - 0.42) * scale, 0)
+    tip.scale.set(1.35, 0.08, 0.2); tip.rotation.z = -rand(0.9, 1.25); tip.castShadow = false; frond.add(tip)
+    frond.rotation.y = -a
     crown.add(frond)
   }
   crown.add(sph(0.17 * scale, MAT.foxDark, 0.22 * scale, -0.12 * scale, 0.1 * scale))
   crown.add(sph(0.15 * scale, MAT.foxDark, -0.2 * scale, -0.16 * scale, -0.12 * scale))
+  crown.add(sph(0.13 * scale, MAT.foxDark, 0.02 * scale, -0.2 * scale, 0.24 * scale))
   t.add(crown)
   if (lanterns) {
     const lamp = sph(0.2 * scale, MAT.lantern, x + 0.55 * scale, y - 0.7 * scale, 0.3 * scale)
@@ -471,11 +523,58 @@ function makePalm(scale = 1, lanterns = false): THREE.Group {
   swayers.push({ o: crown, ph: Math.random() * 6.28 })
   return t
 }
+function makeAcacia(scale = 1): THREE.Group {
+  // Umbrella acacia: gnarled branching trunk, flat-topped layered canopy.
+  const t = new THREE.Group()
+  const trunk = cyl(0.16 * scale, 0.26 * scale, 1.9 * scale, MAT.foxDark, 0, 0.95 * scale, 0, 8)
+  trunk.rotation.z = rand(-0.1, 0.1); t.add(trunk)
+  const canopy = new THREE.Group(); canopy.position.y = 2.6 * scale
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + rand(-0.4, 0.4)
+    const branch = cyl(0.06 * scale, 0.11 * scale, 1.5 * scale, MAT.foxDark,
+      Math.cos(a) * 0.55 * scale, 2.15 * scale, Math.sin(a) * 0.55 * scale, 7)
+    branch.rotation.z = Math.cos(a) * 0.75; branch.rotation.x = -Math.sin(a) * 0.75
+    t.add(branch)
+    const pad = sph(rand(0.8, 1.05) * scale, i % 2 ? MAT.acaciaLeaf : MAT.acaciaLeaf2,
+      Math.cos(a) * 1.05 * scale, rand(-0.12, 0.22) * scale, Math.sin(a) * 1.05 * scale)
+    pad.scale.set(1.2, 0.46, 1.2); canopy.add(pad)
+    const under = sph(rand(0.55, 0.8) * scale, MAT.acaciaLeaf,
+      Math.cos(a) * 1.3 * scale, -0.28 * scale, Math.sin(a) * 1.3 * scale)
+    under.scale.set(1.15, 0.4, 1.15); canopy.add(under)
+  }
+  const topPad = sph(1.25 * scale, MAT.acaciaLeaf2, 0, 0.36 * scale, 0)
+  topPad.scale.set(1.3, 0.44, 1.3); canopy.add(topPad)
+  const crown2 = sph(0.85 * scale, MAT.acaciaLeaf, 0.5 * scale, 0.62 * scale, -0.3 * scale)
+  crown2.scale.set(1.2, 0.48, 1.2); canopy.add(crown2)
+  t.add(canopy)
+  swayers.push({ o: canopy, ph: Math.random() * 6.28 })
+  return t
+}
+function makeGrassTuft(scale = 1): THREE.Group {
+  // Dry grass tuft: thin bent blades fanning from a sandy base.
+  const t = new THREE.Group()
+  const base = sph(0.3 * scale, MAT.duneShadow, 0, 0.05 * scale, 0)
+  base.scale.y = 0.4; base.castShadow = false; t.add(base)
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + rand(-0.3, 0.3)
+    const blade = cone(0.028 * scale, rand(0.7, 1.15) * scale, i % 3 ? MAT.grassDry : MAT.tumble,
+      Math.cos(a) * 0.16 * scale, 0.42 * scale, Math.sin(a) * 0.16 * scale, 5)
+    blade.rotation.z = Math.cos(a) * rand(0.3, 0.6)
+    blade.rotation.x = -Math.sin(a) * rand(0.3, 0.6)
+    blade.castShadow = false; t.add(blade)
+  }
+  return t
+}
 function makeCloudPuffs(n: number, rMin: number, rMax: number): THREE.Group {
+  // Clean white layered puffs: wide soft base row + smaller domes on top.
   const c = new THREE.Group()
   for (let j = 0; j < n; j++) {
-    const puff = sph(rand(rMin, rMax), MAT.cloud, (j - (n - 1) / 2) * rand(0.9, 1.3), rand(-0.25, 0.35), rand(-0.6, 0.6))
-    puff.scale.y = 0.5; puff.castShadow = false; c.add(puff)
+    const puff = sph(rand(rMin, rMax), MAT.cloud, (j - (n - 1) / 2) * rand(0.85, 1.15), rand(-0.15, 0.2), rand(-0.5, 0.5))
+    puff.scale.y = 0.58; puff.castShadow = false; puff.receiveShadow = false; c.add(puff)
+  }
+  for (let j = 0; j < Math.max(2, n - 2); j++) {
+    const dome = sph(rand(rMin * 0.8, rMax * 0.85), MAT.cloud, (j - (n - 3) / 2) * rand(0.9, 1.2), rand(0.45, 0.75), rand(-0.4, 0.4))
+    dome.scale.y = 0.72; dome.castShadow = false; dome.receiveShadow = false; c.add(dome)
   }
   return c
 }
@@ -498,25 +597,38 @@ function buildHero(): THREE.Group {
   const h = new THREE.Group()
   heroSpin = new THREE.Group()
   h.add(heroSpin)
-  // Sandboard: clearcoat deck, upturned nose, stripe, bindings
-  const board = box(0.95, 0.11, 2.5, MAT.board, 0, 0.1, 0)
+  // Sandboard: wide clearcoat teal deck, coral centre stripe + cream
+  // pinstripes, upturned nose/tail — big enough to read from the chase cam
+  const board = box(1.3, 0.13, 3.15, MAT.board, 0, 0.1, 0)
   heroSpin.add(board)
-  const stripe = box(0.36, 0.06, 2.34, MAT.boardStripe, 0, 0.18, 0.05)
+  const stripe = box(0.34, 0.07, 2.95, MAT.boardStripe, 0, 0.19, 0.02)
   heroSpin.add(stripe)
-  const nose = box(0.92, 0.1, 0.62, MAT.board, 0, 0.26, -1.42)
-  nose.rotation.x = -0.62; heroSpin.add(nose)
-  const tailKick = box(0.92, 0.1, 0.5, MAT.board, 0, 0.2, 1.38)
-  tailKick.rotation.x = 0.45; heroSpin.add(tailKick)
-  // Legs + feet planted sideways on the board
   for (const s of [-1, 1]) {
-    const foot = sph(0.2, MAT.foxDark, s * 0.12, 0.24, s * 0.52)
-    foot.scale.set(0.8, 0.55, 1.5); heroSpin.add(foot)
-    const leg = cyl(0.15, 0.18, 0.62, MAT.fox, s * 0.1, 0.55, s * 0.5, 10)
-    leg.rotation.x = s * 0.18; heroSpin.add(leg)
+    const pin = box(0.09, 0.07, 2.95, MAT.foxCream, s * 0.42, 0.19, 0.02)
+    pin.castShadow = false; heroSpin.add(pin)
+    const rail = box(0.1, 0.16, 3.0, MAT.board, s * 0.62, 0.12, 0)
+    heroSpin.add(rail)
   }
-  // Round body leaning into the carve, cream belly toward camera
+  const nose = box(1.26, 0.12, 0.72, MAT.board, 0, 0.3, -1.78)
+  nose.rotation.x = -0.6; heroSpin.add(nose)
+  const noseStripe = box(0.34, 0.07, 0.66, MAT.boardStripe, 0, 0.4, -1.8)
+  noseStripe.rotation.x = -0.6; heroSpin.add(noseStripe)
+  const tailKick = box(1.26, 0.12, 0.58, MAT.board, 0, 0.24, 1.74)
+  tailKick.rotation.x = 0.48; heroSpin.add(tailKick)
+  // Legs + long fox feet planted sideways, clearly on top of the board
+  for (const s of [-1, 1]) {
+    const foot = sph(0.21, MAT.fox, s * 0.16, 0.27, s * 0.64)
+    foot.scale.set(0.85, 0.55, 1.7); heroSpin.add(foot)
+    const toes = sph(0.15, MAT.foxDark, s * 0.16, 0.25, s * 0.64 + 0.3)
+    toes.scale.set(0.9, 0.5, 0.9); heroSpin.add(toes)
+    const leg = cyl(0.16, 0.19, 0.6, MAT.fox, s * 0.14, 0.58, s * 0.6, 10)
+    leg.rotation.x = s * 0.16; heroSpin.add(leg)
+    const sock = cyl(0.165, 0.175, 0.22, MAT.foxCream, s * 0.15, 0.4, s * 0.62, 10)
+    sock.rotation.x = s * 0.16; heroSpin.add(sock)
+  }
+  // Warm orange body, cream belly toward camera
   const body = sph(0.66, MAT.fox, 0, 1.12, 0.05); body.scale.set(0.92, 1.02, 0.88); heroSpin.add(body)
-  const belly = sph(0.5, MAT.foxCream, 0, 1.02, 0.34); belly.scale.set(0.8, 0.95, 0.66); heroSpin.add(belly)
+  const belly = sph(0.48, MAT.foxCream, 0, 1.0, 0.36); belly.scale.set(0.78, 0.92, 0.64); heroSpin.add(belly)
   // Balancing arms (rotate with lean, flail mid-trick)
   function makeArm(s: number): THREE.Group {
     const pivot = new THREE.Group(); pivot.position.set(s * 0.55, 1.38, 0.05)
@@ -526,38 +638,58 @@ function buildHero(): THREE.Group {
     heroSpin?.add(pivot); return pivot
   }
   armL = makeArm(-1); armR = makeArm(1)
-  // Big fluffy tail streaming behind, dark tip
-  tailGroup = new THREE.Group(); tailGroup.position.set(0.74, 0.52, 0.62)
-  const t1 = sph(0.4, MAT.fox, 0, 0.05, 0.35); t1.scale.set(0.75, 0.75, 1.5); tailGroup.add(t1)
-  const t2 = sph(0.32, MAT.foxCream, 0, 0.22, 0.85); t2.scale.set(0.7, 0.7, 1.4); tailGroup.add(t2)
-  tailGroup.add(sph(0.2, MAT.foxDark, 0, 0.38, 1.28))
+  // Big fluffy tail arcing out beside the board, cream tip held high
+  tailGroup = new THREE.Group(); tailGroup.position.set(0.72, 0.62, 0.55)
+  const t1 = sph(0.46, MAT.fox, 0.18, 0.02, 0.34); t1.scale.set(0.8, 0.8, 1.55); tailGroup.add(t1)
+  const t2 = sph(0.4, MAT.fox, 0.34, 0.3, 0.86); t2.scale.set(0.78, 0.85, 1.35); tailGroup.add(t2)
+  const tTip = sph(0.3, MAT.foxCream, 0.42, 0.6, 1.22); tTip.scale.set(0.75, 0.9, 1.25); tailGroup.add(tTip)
   heroSpin.add(tailGroup)
-  // Head turned back toward camera: huge fennec ears, blink, cheeks
+  // Head turned back toward camera: pointed muzzle, cheek ruffs, huge ears
   heroHead = new THREE.Group(); heroHead.position.set(0, 1.98, 0.18)
-  heroHead.add(sph(0.52, MAT.fox, 0, 0, 0))
-  const face = sph(0.42, MAT.foxCream, 0, -0.14, 0.2); face.scale.set(0.92, 0.82, 0.74); heroHead.add(face)
-  const muzzle = sph(0.24, MAT.foxCream, 0, -0.24, 0.46); muzzle.scale.set(0.85, 0.62, 0.9); heroHead.add(muzzle)
-  heroHead.add(sph(0.09, MAT.dark, 0, -0.16, 0.66))
-  eyeL = sph(0.13, MAT.eyeWhite, -0.22, 0.14, 0.42); heroHead.add(eyeL)
-  eyeR = sph(0.13, MAT.eyeWhite, 0.22, 0.14, 0.42); heroHead.add(eyeR)
-  heroHead.add(sph(0.068, MAT.dark, -0.22, 0.14, 0.54)); heroHead.add(sph(0.068, MAT.dark, 0.22, 0.14, 0.54))
-  heroHead.add(sph(0.1, MAT.cheek, -0.42, -0.12, 0.3)); heroHead.add(sph(0.1, MAT.cheek, 0.42, -0.12, 0.3))
+  const skull = sph(0.52, MAT.fox, 0, 0.04, -0.02); skull.scale.set(0.96, 0.98, 0.94); heroHead.add(skull)
+  const face = sph(0.42, MAT.foxCream, 0, -0.16, 0.18); face.scale.set(0.9, 0.8, 0.72); heroHead.add(face)
+  for (const s of [-1, 1]) { // cream cheek ruffs sweeping out and down
+    const cheek = sph(0.3, MAT.foxCream, s * 0.44, -0.22, 0.12)
+    cheek.scale.set(0.55, 1.05, 0.7); cheek.rotation.z = s * 0.5; heroHead.add(cheek)
+    const cheekTip = cone(0.16, 0.42, MAT.foxCream, s * 0.56, -0.52, 0.1, 8)
+    cheekTip.rotation.z = s * 0.35; cheekTip.rotation.x = Math.PI; heroHead.add(cheekTip)
+  }
+  // Long tapered muzzle: orange bridge into a cream point, black nose
+  const bridge = sph(0.26, MAT.fox, 0, -0.1, 0.42); bridge.scale.set(0.72, 0.62, 1.15); heroHead.add(bridge)
+  const muzzle = cone(0.24, 0.66, MAT.foxCream, 0, -0.2, 0.62, 12)
+  muzzle.rotation.x = Math.PI / 2 - 0.1; muzzle.scale.set(0.92, 1, 0.78); heroHead.add(muzzle)
+  const noseBall = sph(0.105, MAT.dark, 0, -0.15, 0.95); noseBall.scale.set(1, 0.85, 0.8); heroHead.add(noseBall)
+  eyeL = sph(0.125, MAT.eyeWhite, -0.23, 0.16, 0.42); heroHead.add(eyeL)
+  eyeR = sph(0.125, MAT.eyeWhite, 0.23, 0.16, 0.42); heroHead.add(eyeR)
+  for (const s of [-1, 1]) {
+    heroHead.add(sph(0.07, MAT.dark, s * 0.23, 0.16, 0.53))
+    const glint = sph(0.028, MAT.eyeWhite, s * 0.2, 0.21, 0.59)
+    glint.castShadow = false; heroHead.add(glint)
+    const blush = sph(0.09, MAT.cheek, s * 0.4, -0.14, 0.34)
+    blush.scale.set(1, 0.7, 0.5); blush.castShadow = false; heroHead.add(blush)
+  }
   function makeEar(s: number): THREE.Group {
-    const pivot = new THREE.Group(); pivot.position.set(s * 0.34, 0.42, -0.02)
-    const outer = sph(0.44, MAT.fox, s * 0.18, 0.44, 0)
-    outer.scale.set(0.88, 1.32, 0.36); outer.rotation.z = s * -0.34; pivot.add(outer)
-    const inner = sph(0.32, MAT.earInner, s * 0.22, 0.42, 0.11)
-    inner.scale.set(0.7, 1.14, 0.2); inner.rotation.z = s * -0.34; pivot.add(inner)
+    // Tall pointed-oval fennec ear: dark rim behind, orange shell, pink inner
+    const pivot = new THREE.Group(); pivot.position.set(s * 0.32, 0.4, -0.04)
+    const rim = sph(0.45, MAT.foxDark, s * 0.16, 0.52, -0.05)
+    rim.scale.set(0.74, 1.52, 0.3); rim.rotation.z = s * -0.2; pivot.add(rim)
+    const outer = sph(0.44, MAT.fox, s * 0.16, 0.52, 0.01)
+    outer.scale.set(0.7, 1.5, 0.34); outer.rotation.z = s * -0.2; pivot.add(outer)
+    const tip = cone(0.2, 0.5, MAT.fox, s * 0.3, 1.18, 0, 10)
+    tip.scale.z = 0.45; tip.rotation.z = s * -0.2; pivot.add(tip)
+    const inner = sph(0.31, MAT.earInner, s * 0.18, 0.48, 0.13)
+    inner.scale.set(0.58, 1.28, 0.18); inner.rotation.z = s * -0.2; pivot.add(inner)
     heroHead?.add(pivot); return pivot
   }
   earL = makeEar(-1); earR = makeEar(1)
   heroSpin.add(heroHead)
-  // Scarf: neck wrap + fluttering striped tail segments
+  // Scarf: neck wrap + fluttering striped tail (rounded segments)
   const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.16, 10, 20), MAT.scarf)
   wrap.position.set(0, 1.6, 0.12); wrap.rotation.x = Math.PI / 2 - 0.25; wrap.castShadow = true
   heroSpin.add(wrap)
   for (let i = 0; i < 6; i++) {
-    const seg = box(0.3 - i * 0.022, 0.06, 0.4, i % 2 ? MAT.scarfAlt : MAT.scarf, 0.56, 1.66 - i * 0.02, 0.45 + i * 0.38)
+    const seg = sph(0.17 - i * 0.012, i % 2 ? MAT.scarfAlt : MAT.scarf, -0.56, 1.66 - i * 0.02, 0.45 + i * 0.38)
+    seg.scale.set(0.95 - i * 0.05, 0.32, 1.5)
     seg.castShadow = false; heroSpin.add(seg); scarfSegs.push(seg)
   }
   shieldMesh = sph(1.5, MAT.shieldBubble, 0, 1.15, 0.1)
@@ -565,11 +697,10 @@ function buildHero(): THREE.Group {
   h.add(shieldMesh)
   return h
 }
-
 function buildWorld(game: RemixGameLike): void {
   const scene = game.scene
-  scene.background = new THREE.Color(0x9fd4f2)
-  scene.fog = new THREE.Fog(ZONE_FOG[0].getHex(), 30, 98)
+  scene.background = new THREE.Color(0x7cc0ee)
+  scene.fog = new THREE.Fog(ZONE_FOG[0].getHex(), 34, 108)
   // Gradient sky dome via shader (uniforms lerp between zones)
   skyUniforms = {
     top: { value: ZONE_SKY[0].top.clone() },
@@ -602,12 +733,21 @@ function buildWorld(game: RemixGameLike): void {
   scene.add(sunLight); scene.add(sunLight.target)
   const fill = new THREE.DirectionalLight(0xffd9b0, 0.5)
   fill.position.set(-12, 6, 14); scene.add(fill)
-  sunMesh = sph(4.4, MAT.sunBall, ZONE_SUN_POS[0].x, ZONE_SUN_POS[0].y, ZONE_SUN_POS[0].z)
+  sunMesh = sph(4.6, MAT.sunBall, ZONE_SUN_POS[0].x, ZONE_SUN_POS[0].y, ZONE_SUN_POS[0].z)
   sunMesh.castShadow = false
   scene.add(sunMesh)
-  const sunHalo = sph(6.4, new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.16, fog: false, depthWrite: false }), 0, 0, 0)
-  sunHalo.castShadow = false
-  sunMesh.add(sunHalo)
+  const glowCanvas = document.createElement('canvas'); glowCanvas.width = 128; glowCanvas.height = 128
+  const gctx = glowCanvas.getContext('2d') as CanvasRenderingContext2D
+  const ggrad = gctx.createRadialGradient(64, 64, 4, 64, 64, 64)
+  ggrad.addColorStop(0, 'rgba(255,240,195,0.85)')
+  ggrad.addColorStop(0.35, 'rgba(255,222,150,0.38)')
+  ggrad.addColorStop(1, 'rgba(255,214,140,0)')
+  gctx.fillStyle = ggrad; gctx.fillRect(0, 0, 128, 128)
+  const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(glowCanvas), transparent: true, depthWrite: false, fog: false,
+  }))
+  sunGlow.scale.setScalar(34)
+  sunMesh.add(sunGlow)
   // Rippled sand plain scrolling into fog (bump from same canvas)
   sandTex = makeSandTexture()
   MAT.sand.map = sandTex
@@ -619,6 +759,15 @@ function buildWorld(game: RemixGameLike): void {
   ground.position.set(0, 0, -82)
   ground.receiveShadow = true
   scene.add(ground)
+  // Packed carve groove + pale edge lines down the riding line
+  trackTex = makeTrackTexture()
+  const track = new THREE.Mesh(
+    new THREE.PlaneGeometry(12.4, 220),
+    new THREE.MeshBasicMaterial({ map: trackTex, transparent: true, depthWrite: false }),
+  )
+  track.rotation.x = -Math.PI / 2
+  track.position.set(0, 0.015, -82)
+  scene.add(track)
   // Far dune sea (slow parallax) — rounded, layered, into the fog
   for (let i = 0; i < 16; i++) {
     const side = i % 2 ? -1 : 1
@@ -627,51 +776,78 @@ function buildWorld(game: RemixGameLike): void {
     scene.add(d)
     parallax.push({ g: d, speedF: rand(0.32, 0.5), wrapZ: 136, resetX: () => side * rand(20, 46) })
   }
-  // Near dunes flanking the carve line (faster parallax, real depth)
-  for (let i = 0; i < 14; i++) {
+  // Near dunes flanking the carve line (faster parallax, real depth),
+  // evenly spread so the opening frame already has layered sides
+  for (let i = 0; i < 20; i++) {
     const side = i % 2 ? -1 : 1
-    const d = makeDune(rand(3.4, 6), MAT.duneNear)
-    d.position.set(side * rand(12.5, 17.5), -0.9, 10 - Math.random() * 128)
+    const d = makeDune(rand(3.2, 5.6), i % 3 ? MAT.duneNear : MAT.duneShadow)
+    d.position.set(side * rand(10.5, 15), -0.9, 8 - i * 6.4 + rand(-2, 2))
     scene.add(d)
-    parallax.push({ g: d, speedF: rand(0.78, 0.92), wrapZ: 132, resetX: () => side * rand(12.5, 17.5) })
+    parallax.push({ g: d, speedF: rand(0.78, 0.92), wrapZ: 132, resetX: () => side * rand(10.5, 15) })
   }
-  // Side props at full-ish speed: palms, rocks, dry bushes, bones
-  for (let i = 0; i < 18; i++) {
+  // Side props at full-ish speed, dense from the first metres: palms,
+  // umbrella acacias, saguaro cacti, rock clusters, grass tufts, bones.
+  // Even z spread guarantees scenery in the opening frame.
+  for (let i = 0; i < 32; i++) {
     const g = new THREE.Group()
     const roll = Math.random()
-    if (roll < 0.42) g.add(makePalm(rand(0.9, 1.35), false))
-    else if (roll < 0.68) {
+    if (roll < 0.3) g.add(makePalm(rand(0.95, 1.4), false))
+    else if (roll < 0.48) g.add(makeAcacia(rand(0.8, 1.15)))
+    else if (roll < 0.66) { // decorative saguaro (same model as the hazard)
+      const cactus = buildOb('cactus').group
+      cactus.scale.setScalar(rand(0.75, 1.15))
+      cactus.rotation.y = Math.random() * 6.28
+      g.add(cactus)
+    } else if (roll < 0.8) { // rock cluster
       const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.7, 1.3), 0), MAT.rock)
       r.position.y = 0.4; r.castShadow = true; r.receiveShadow = true; g.add(r)
       const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.35, 0.6), 0), MAT.rockDark)
       r2.position.set(rand(-1, 1), 0.2, rand(-0.8, 0.8)); r2.castShadow = true; g.add(r2)
-    } else if (roll < 0.86) { // dry bush: twiggy sphere cluster
-      for (let j = 0; j < 5; j++) {
-        const twig = sph(rand(0.3, 0.55), MAT.tumble, rand(-0.5, 0.5), rand(0.25, 0.6), rand(-0.4, 0.4))
+      const r3 = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.25, 0.45), 0), MAT.rock)
+      r3.position.set(rand(-1.2, 1.2), 0.14, rand(-1, 1)); r3.castShadow = true; g.add(r3)
+    } else if (roll < 0.93) { // dry bush + grass tufts
+      for (let j = 0; j < 4; j++) {
+        const twig = sph(rand(0.3, 0.52), MAT.tumble, rand(-0.5, 0.5), rand(0.25, 0.55), rand(-0.4, 0.4))
         twig.scale.y = 0.7; g.add(twig)
       }
+      const tuft = makeGrassTuft(rand(0.9, 1.4))
+      tuft.position.set(rand(-0.9, 0.9), 0, rand(-0.7, 0.7)); g.add(tuft)
+      const tuft2 = makeGrassTuft(rand(0.7, 1.1))
+      tuft2.position.set(rand(-1.3, 1.3), 0, rand(-1, 1)); g.add(tuft2)
     } else { // bleached ribcage arcs
       for (let j = 0; j < 4; j++) {
         const rib = new THREE.Mesh(new THREE.TorusGeometry(0.85 - j * 0.1, 0.07, 8, 16, Math.PI), MAT.foxCream)
         rib.position.set(0, 0.05, -j * 0.42); rib.castShadow = true; g.add(rib)
       }
+      const tuft = makeGrassTuft(1)
+      tuft.position.set(0.9, 0, 0.3); g.add(tuft)
     }
     const side = i % 2 ? -1 : 1
-    g.position.set(side * rand(6.8, 10.5), 0, 8 - Math.random() * 126)
+    g.position.set(side * rand(6.3, 9.6), 0, 7 - i * 4.05 + rand(-1.4, 1.4))
     scene.add(g)
-    parallax.push({ g, speedF: rand(0.94, 1), wrapZ: 130, resetX: () => side * rand(6.8, 10.5) })
+    parallax.push({ g, speedF: rand(0.94, 1), wrapZ: 130, resetX: () => side * rand(6.3, 9.6) })
   }
-  // Warm clouds high up (slowest layer)
-  for (let i = 0; i < 12; i++) {
-    const c = makeCloudPuffs(5, 2, 3.8)
-    c.position.set(rand(-42, 42), rand(15, 24), 8 - Math.random() * 126)
+  // Extra grass tufts right at the track edge (fast foreground streaks)
+  for (let i = 0; i < 22; i++) {
+    const side = i % 2 ? -1 : 1
+    const tuft = makeGrassTuft(rand(0.8, 1.3))
+    tuft.position.set(side * rand(5.6, 6.4), 0, 6 - i * 5.9 + rand(-1.5, 1.5))
+    scene.add(tuft)
+    parallax.push({ g: tuft, speedF: 1, wrapZ: 130, resetX: () => side * rand(5.6, 6.4) })
+  }
+  // Clean white clouds, small and high, kept off-centre so they never
+  // cover the score HUD (slowest parallax layer)
+  for (let i = 0; i < 10; i++) {
+    const c = makeCloudPuffs(4, 1.3, 2.3)
+    const side = i % 2 ? -1 : 1
+    c.position.set(side * rand(14, 40), rand(21, 28), -26 - i * 10 + rand(-4, 4))
     scene.add(c)
-    parallax.push({ g: c, speedF: rand(0.12, 0.24), wrapZ: 130, resetX: () => rand(-42, 42) })
+    parallax.push({ g: c, speedF: rand(0.1, 0.2), wrapZ: 130, resetX: () => side * rand(14, 40) })
   }
   // Distant dune ridge across the horizon (fog-blended backdrop)
-  for (let i = 0; i < 6; i++) {
-    const ridge = makeDune(rand(13, 19), i % 2 ? MAT.duneFar : MAT.duneShadow)
-    ridge.position.set(-62 + i * 25 + rand(-4, 4), -2.2, -104 + rand(-5, 5))
+  for (let i = 0; i < 8; i++) {
+    const ridge = makeDune(rand(13, 19), i % 3 ? MAT.duneShadow : MAT.duneFar)
+    ridge.position.set(-70 + i * 20 + rand(-4, 4), -1.6, -102 + rand(-5, 5))
     ridge.rotation.y = rand(-0.4, 0.4)
     scene.add(ridge)
   }
@@ -756,10 +932,11 @@ function blendZone(dt: number): void {
   if (scene?.fog) (scene.fog as THREE.Fog).color.lerp(ZONE_FOG[zone], k)
   if (scene) (scene.background as THREE.Color)?.lerp?.(ZONE_SKY[zone].mid, k)
   MAT.sand.color.lerp(ZONE_SAND_TINT[zone], k)
-  MAT.duneFar.color.lerp(zone === 2 ? new THREE.Color(0x6a6aa8) : zone === 1 ? new THREE.Color(0xe09a68) : new THREE.Color(0xe6b168), k)
-  MAT.duneNear.color.lerp(zone === 2 ? new THREE.Color(0x7a7ab8) : zone === 1 ? new THREE.Color(0xeda87a) : new THREE.Color(0xefc078), k)
-  MAT.gold.emissiveIntensity = lerp(MAT.gold.emissiveIntensity, zone === 2 ? 1.7 : 0.9, k)
-  MAT.coinCore.emissiveIntensity = lerp(MAT.coinCore.emissiveIntensity, zone === 2 ? 2.1 : 1.25, k)
+  MAT.duneFar.color.lerp(zone === 2 ? new THREE.Color(0x6a6aa8) : zone === 1 ? new THREE.Color(0xe09a68) : new THREE.Color(0xdd9e4e), k)
+  MAT.duneNear.color.lerp(zone === 2 ? new THREE.Color(0x7a7ab8) : zone === 1 ? new THREE.Color(0xeda87a) : new THREE.Color(0xeab25e), k)
+  MAT.gold.emissiveIntensity = lerp(MAT.gold.emissiveIntensity, zone === 2 ? 1.9 : 1.2, k)
+  MAT.coinCore.emissiveIntensity = lerp(MAT.coinCore.emissiveIntensity, zone === 2 ? 2.1 : 1.35, k)
+  MAT.cloud.color.lerp(ZONE_CLOUD[zone], k)
   MAT.lantern.emissiveIntensity = lerp(MAT.lantern.emissiveIntensity, zone === 2 ? 2.4 : 0.35, k)
   if (sunLight) {
     sunLight.color.lerp(ZONE_SUN[zone], k)
@@ -904,13 +1081,15 @@ function buildOb(type: ObType): { group: THREE.Group; spin: THREE.Object3D | nul
     mound.scale.set(1.15, 0.55, 1.25); g.add(mound)
   } else if (type === 'coin') {
     spin = new THREE.Group()
-    const disc = cyl(0.46, 0.46, 0.13, MAT.gold, 0, 0, 0, 22)
+    const halo = sph(0.92, MAT.coinHalo, 0, 0, -0.08)
+    halo.scale.z = 0.4; halo.castShadow = false; spin.add(halo)
+    const disc = cyl(0.54, 0.54, 0.15, MAT.gold, 0, 0, 0, 24)
     disc.rotation.x = Math.PI / 2; spin.add(disc)
-    const core = sph(0.27, MAT.coinCore, 0, 0, 0.05); core.scale.z = 0.55; core.castShadow = false; spin.add(core)
-    const coreB = sph(0.27, MAT.coinCore, 0, 0, -0.05); coreB.scale.z = 0.55; coreB.castShadow = false; spin.add(coreB)
+    const core = sph(0.32, MAT.coinCore, 0, 0, 0.06); core.scale.z = 0.55; core.castShadow = false; spin.add(core)
+    const coreB = sph(0.32, MAT.coinCore, 0, 0, -0.06); coreB.scale.z = 0.55; coreB.castShadow = false; spin.add(coreB)
     for (let i = 0; i < 8; i++) { // sun rays
       const a = (i / 8) * Math.PI * 2
-      const ray = cone(0.1, 0.34, MAT.gold, Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0, 7)
+      const ray = cone(0.12, 0.44, MAT.gold, Math.cos(a) * 0.74, Math.sin(a) * 0.74, 0, 7)
       ray.rotation.z = a - Math.PI / 2; ray.castShadow = false; spin.add(ray)
     }
     g.add(spin)
@@ -1288,8 +1467,12 @@ function startRun(): void {
   bannerRef?.dismiss(); bannerRef = null
   if (hintEl) hintEl.style.display = 'none'
   ensureAudio(); sfxHorn(); showToast('🦊', 800)
-  // Opening coin line straight ahead: first-session reward in seconds.
-  coinLine(0, -34)
+  // Opening coin line straight ahead: first-session reward in seconds,
+  // with the first hazards already visible up the dune (offset from the
+  // coin line so the opening seconds stay gentle).
+  coinLine(0, -26)
+  addOb('rock', -3.1, 0, -48)
+  addOb('cactus', 3.3, 0, -62)
   updateHud()
 }
 function endRun(): void {
@@ -1372,6 +1555,7 @@ function updateSim(step: number): void {
   blendZone(step)
   // Sand scroll + parallax layers
   if (sandTex) sandTex.offset.y += (speed * step) / SAND_TILE
+  if (trackTex) trackTex.offset.y += (speed * step) / SAND_TILE
   for (const p of parallax) {
     p.g.position.z += speed * p.speedF * step
     if (p.g.position.z > 18) { p.g.position.z -= p.wrapZ; p.g.position.x = p.resetX() }
@@ -1547,7 +1731,7 @@ function renderFrame(dt: number): void {
     tailGroup.rotation.x = boardY > 0.05 ? -0.35 : Math.sin(renderTime * 7.5) * 0.08
   }
   scarfSegs.forEach((seg, i) => {
-    seg.position.x = 0.56 + Math.sin(renderTime * 10 - i * 0.85) * (0.1 + i * 0.05) - lean * i * 0.09
+    seg.position.x = -0.56 + Math.sin(renderTime * 10 - i * 0.85) * (0.1 + i * 0.05) - lean * i * 0.09
     seg.position.y = 1.66 - i * 0.02 + Math.sin(renderTime * 12 - i) * 0.045 + speedF * 0.005 * i
     seg.rotation.y = Math.sin(renderTime * 10 - i * 0.85) * 0.55
   })
